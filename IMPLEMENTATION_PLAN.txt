@@ -1,0 +1,164 @@
+========================================
+COMPUTER CONTROL AGENT - IMPLEMENTATION PLAN
+========================================
+
+OVERVIEW
+--------
+A Telegram bot that controls your Windows computer using AI vision.
+Can open apps, take screenshots, manage files, and control OBS via WebSocket.
+
+
+FEATURES
+--------
+1. App Control: Open, close, focus any app (Zoom, OBS, FTNN prioritized)
+2. AI Vision: Analyze screen and find clickable buttons
+3. File Manager: Read, move, edit files (protected system folders blocked)
+4. Screenshot: Capture screen on demand
+5. System Monitor: Check CPU, memory, running apps
+6. OBS Control: Via WebSocket (start/stop recording, switch scenes)
+7. Telegram Communication: Remote control via bot commands
+
+
+AI ARCHITECTURE (HYBRID)
+------------------------
+Primary: Local Qwen 3.5 via Ollama (free, fast, private)
+Fallback: Kimi K2.5 via NVIDIA API (ask permission before using)
+
+Local AI handles:
+- Screenshot analysis
+- Button/element detection
+- Action planning
+- App state understanding
+
+Cloud AI handles:
+- Complex reasoning (only if local fails)
+- User approval required before each use
+
+
+TELEGRAM COMMANDS
+-----------------
+/start          - Initialize bot
+/help           - Show all commands
+/ai <task>      - AI-driven task ("open Zoom and start meeting")
+/open <app>     - Open application
+/close <app>    - Close application
+/focus <app>    - Bring window to front
+/screenshot     - Capture screen
+/analyze        - AI analyzes current screen
+/click <desc>    - AI finds and clicks element
+/type <text>    - Type text
+/obs <cmd>      - OBS control (start, stop, scene <name>)
+/list <path>    - List directory contents
+/read <file>    - Read file content
+/move <s> <d>   - Move/rename file
+/edit <f> <c>   - Edit text file
+/system         - Show system stats
+/apps           - List running applications
+/chat <msg>     - Talk to AI assistant
+
+
+PROJECT STRUCTURE
+-----------------
+Coputer control/
+├── config.py              - Settings, API keys, user whitelist
+├── main.py                - Entry point
+├── requirements.txt       - Python dependencies
+├── startup.bat            - Windows startup script
+├── install.bat            - Installation script
+├── bot/
+│   ├── telegram_bot.py   - Telegram interface
+│   └── handlers.py        - Command handlers
+├── ai/
+│   ├── ollama_client.py   - Local Qwen 3.5
+│   ├── kimi_client.py     - Cloud Kimi K2.5
+│   ├── router.py          - AI routing logic
+│   ├── vision.py          - Screenshot analysis
+│   └── action_parser.py   - Parse AI responses
+├── modules/
+│   ├── app_controller.py  - App management
+│   ├── ui_controller.py   - Mouse/keyboard control
+│   ├── screenshot.py      - Screen capture
+│   ├── file_manager.py    - File operations
+│   ├── system_monitor.py  - System stats
+│   └── obs_controller.py  - OBS WebSocket
+└── logs/                  - Log files
+
+
+SECURITY FEATURES
+-----------------
+- User Whitelist: Only your Telegram ID can access
+- Path Protection: Blocks C:\Windows, C:\Program Files, system folders
+- AI Confirmation: Asks before risky actions
+- Rate Limiting: Prevents spam and API overuse
+- Error Handling: Safe fallbacks for all operations
+
+
+SETUP REQUIREMENTS
+------------------
+1. Python 3.8+
+2. Telegram Bot Token (from @BotFather)
+3. Telegram User ID (your account ID)
+4. Ollama installed with Qwen 3.5 model
+5. NVIDIA API Key (optional, for fallback)
+6. OBS WebSocket enabled (built-in for OBS 28+)
+
+
+PYTHON DEPENDENCIES
+-------------------
+python-telegram-bot>=21.0
+pyautogui
+psutil
+pywin32
+pillow
+requests
+obs-websocket-py
+
+
+INSTALLATION STEPS
+------------------
+1. Install Python dependencies
+2. Configure API keys in config.py
+3. Add your Telegram ID to whitelist
+4. Run install.bat to setup
+5. Run startup.bat or add to Windows startup
+
+
+EXAMPLE WORKFLOW
+----------------
+User: /ai Open Zoom and start a new meeting
+Bot: 1. Takes screenshot
+     2. Qwen 3.5 analyzes: "Zoom not open"
+     3. Action: Click Zoom icon at (x=100, y=200)
+     4. Bot clicks, waits, takes new screenshot
+     5. Qwen 3.5: "Zoom open, found 'New Meeting' button"
+     6. Action: Click 'New Meeting' button
+     7. Reports success
+
+
+ERROR HANDLING
+--------------
+If Local AI fails:
+  └─ Ask user: "Use Kimi K2.5? (y/n)"
+     ├─ Yes: Try Kimi K2.5
+     └─ No: Report error, suggest manual action
+
+
+NEXT STEPS
+----------
+1. Gather your credentials:
+   - Telegram Bot Token
+   - Your Telegram User ID
+   - NVIDIA API Key (optional)
+
+2. I will create all the code files
+
+3. Run the installation script
+
+4. Test basic commands
+
+5. Start using the agent!
+
+
+========================================
+END OF PLAN
+========================================
